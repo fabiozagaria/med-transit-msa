@@ -1,5 +1,11 @@
 # MedTransit
 
+## English overview
+
+A system design study for coordinating internal hospital transport requests using fictional data. It explores Kafka, service boundaries, a transactional outbox, and idempotent consumers. The repository contains the design documents.
+
+[Proposed architecture](#architettura-prevista) · [Event model](#eventi)
+
 MedTransit gestisce le richieste di trasporto interno in un ospedale: un reparto chiede un trasporto, il sistema lo assegna a un operatore secondo priorità e turno e tiene tutti aggiornati sui cambi di stato. I dati sono completamente fittizi.
 
 È un progetto di studio e portfolio per imparare e dimostrare un'architettura **a microservizi ed eventi con Kafka**.
