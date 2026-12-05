@@ -1,6 +1,6 @@
 # MedTransit: design
 
-Data: 2026-11-17. Stato: in attesa di approvazione.
+Data: 2026-11-17. Stato: approvato.
 
 ## Intento e perché
 
