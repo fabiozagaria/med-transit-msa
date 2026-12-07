@@ -54,6 +54,8 @@ Per un singolo ospedale un monolite con una coda basterebbe: questa architettura
 
 Java, Spring Boot, Spring Kafka, PostgreSQL, Flyway, Kafka (KRaft), Docker Compose, Testcontainers. Versioni da verificare sulla documentazione ufficiale.
 
+**Estensione pianificata (v1.1):** Keycloak come Identity Provider centralizzato, OpenID Connect e Spring Security OAuth2 Resource Server. Da implementare dopo il flusso Kafka della v1, senza aggiungere un microservizio di dominio.
+
 ## Struttura prevista
 
 ```text
@@ -68,4 +70,13 @@ med-transit-msa/
 
 ## Fuori scope della v1
 
-Autenticazione e autorizzazione, interfaccia grafica, dati reali, produzione e Kubernetes, notifiche vere.
+Autenticazione e autorizzazione (pianificate per la v1.1), interfaccia grafica, dati reali, produzione e Kubernetes, notifiche vere.
+
+## Evoluzione pianificata: sicurezza (v1.1)
+
+- Keycloak in Docker Compose con persistenza separata; realm `medtransit`, client e ruoli da definire.
+- API REST protette con Spring Security Resource Server: validazione di firma, issuer, audience e scadenza dei JWT; mapping dei ruoli e controlli di ownership nel servizio responsabile.
+- Nessuna gestione manuale delle credenziali o emissione di token nei servizi di dominio.
+- Test di autenticazione e autorizzazione; Kafka resta il canale asincrono del flusso principale. Credenziali e token non entrano negli eventi.
+
+Dettagli e criteri di accettazione nel [design](docs/superpowers/specs/2026-11-17-medtransit-design.md#estensione-pianificata-keycloak-v11). Nessuna UI richiesta per questa estensione.

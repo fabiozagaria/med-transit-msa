@@ -50,6 +50,8 @@ Eventi: `richiesta.creata` → `richiesta.assegnata` → `richiesta.presa-in-car
 
 Dettagli (outbox, idempotenza, dead-letter, `correlationId`, test) nel design doc.
 
+Keycloak è pianificato per l'estensione v1.1, dopo la v1 Kafka: Identity Provider esterno ai tre servizi di dominio, Spring Security Resource Server sulle API REST e autorizzazioni di dominio locali. Non introdurre credenziali o token negli eventi Kafka, né anticipare il lavoro di sicurezza prima del flusso principale. Ruoli e policy dettagliati da discutere con Fabio.
+
 ## WIP e prossimo passo
 
 Nessun codice scritto. Il design doc è approvato. Dopo JobFlow: invocare `writing-plans` sul design doc per produrre il piano di implementazione, poi implementare insieme.
