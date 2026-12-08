@@ -1,6 +1,6 @@
 # MedTransit: design
 
-Data: 2026-11-17. Stato: approvato.
+Data: 2026-11-17. Stato: design base approvato. Aggiornamento 2026-12-07: estensione Keycloak richiesta da Fabio, dettagli e collocazione v1.1 proposti; non implementata.
 
 ## Intento e perché
 
@@ -18,7 +18,7 @@ Lo scopo del progetto è **imparare e dimostrare un'architettura a microservizi 
 
 ## Non-obiettivi
 
-- Autenticazione e autorizzazione (fuori dalla v1; eventuale estensione futura con Spring Security e JWT).
+- Autenticazione e autorizzazione (fuori dalla v1; estensione Keycloak pianificata dopo la v1, descritta sotto).
 - Interfaccia grafica.
 - Dati reali o integrazioni con sistemi ospedalieri.
 - Deployment in produzione, Kubernetes, scalabilità reale.
@@ -103,6 +103,29 @@ Flusso: `richiesta.creata` → `richiesta.assegnata` → `richiesta.presa-in-car
 - Test di integrazione con Testcontainers (Kafka e Postgres) per i flussi tra servizi.
 - Test espliciti per: evento duplicato, consumer che si ferma e riparte, messaggio in dead-letter, doppia assegnazione concorrente.
 
+## Estensione pianificata: Keycloak (v1.1)
+
+**Decisione richiesta da Fabio (2026-12-07):** integrare Keycloak in MedTransit. **Proposta di sequenza:** completare e testare prima il flusso Kafka della v1; poi aggiungere la sicurezza come vertical slice. Nessuna UI necessaria e nessun nuovo microservizio di dominio.
+
+### Architettura e responsabilità
+
+- Keycloak è l'Identity Provider/Authorization Server: autenticazione, credenziali, emissione e rinnovo dei token, ruoli e sessioni. Realm `medtransit`; client, audience e ruoli da definire con Fabio.
+- Keycloak gira in Docker Compose con database e credenziali propri (nessun database di dominio condiviso). Configurazione riproducibile, segreti forniti dall'ambiente e non versionati. Versioni da verificare sulle fonti ufficiali.
+- I tre servizi proteggono le API REST esposte tramite Spring Security OAuth2 Resource Server: verifica di firma (JWKS), issuer, audience, scadenza e validità temporale; mapping esplicito dei ruoli Keycloak in authorities. Nessuna chiamata a Keycloak per ogni richiesta JWT valida.
+- Ipotesi di ruoli da discutere: REPARTO per creazione/consultazione delle richieste del proprio reparto, OPERATORE per le proprie assegnazioni, ADMIN per gestione di operatori/turni e consultazione amministrativa delle notifiche. Le verifiche di reparto, ownership e transizioni restano nei servizi responsabili; associare l'identità OIDC stabile (`iss`, `sub`) ai dati di dominio, senza replicare password.
+- Per un eventuale frontend futuro: Authorization Code con PKCE; nessun client secret nel browser. Per i test REST senza UI usare un client di test e flussi OIDC appropriati; Client Credentials solo per identità macchina, non per impersonare gli utenti.
+- Kafka, outbox, idempotenza e confini dei servizi restano invariati. Nessun access token, refresh token o password negli eventi o nei log. La sicurezza del broker (credenziali, ACL, TLS quando pertinente) è separata dall'autorizzazione HTTP e va valutata a parte.
+
+### Criteri di accettazione
+
+- [ ] Ambiente locale riproducibile con Keycloak e persistenza separata, configurazione di realm/client documentata.
+- [ ] API protette: token assente, scaduto, firma/issuer/audience errati restituiscono 401; token valido senza permesso restituisce 403.
+- [ ] Ruoli e ownership verificati, comprese richieste di accesso a risorse di altri operatori/reparti; nessun affidamento al solo controllo del client.
+- [ ] Test di integrazione del resource server e almeno un flusso con token emesso da Keycloak; test di regressione del flusso Kafka.
+- [ ] Documentare configurazione, limiti di disponibilità e rinnovo delle chiavi; nessun segreto o dato reale versionato.
+
+Documentazione di riferimento: [Keycloak](https://www.keycloak.org/documentation), [Spring Security Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
+
 ## Struttura del repo
 
 ```
@@ -133,7 +156,7 @@ med-transit-msa/
 - Notifiche simulate con tabella e log.
 - Un Postgres con tre database; Kafka in KRaft; Flyway; Testcontainers.
 - JSON come formato dei messaggi.
-- Autenticazione fuori dalla v1.
+- Autenticazione fuori dalla v1; estensione Keycloak richiesta il 7 dicembre 2026, con collocazione v1.1 proposta.
 - Stato della richiesta solo in avanti, eventi fuori ordine ignorati.
 - Idempotenza con registrazione dell'`eventId` nella stessa transazione della scrittura di dominio.
 - Payload autosufficienti; `correlationId` unico per tutta la vita della richiesta.

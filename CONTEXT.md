@@ -1,6 +1,6 @@
 # MedTransit — Context
 
-Ultimo aggiornamento: 2026-11-17 (design approvato, su main, presente nel portfolio)
+Ultimo aggiornamento: 2026-12-07 (Keycloak pianificato; design base approvato, nessun codice)
 
 ## Obiettivo
 
@@ -27,11 +27,13 @@ Scopo: imparare e dimostrare un'architettura a microservizi ed eventi con Kafka.
 - Topic `request.events` e `dispatch.events`, chiave `richiestaId`, envelope con `eventId`, `type`, `version`, `occurredAt`, `correlationId`, `payload`.
 - Outbox sui produttori; idempotenza dei consumer con `eventId` nella stessa transazione della scrittura di dominio; dead-letter topic; `correlationId` unico per tutta la vita della richiesta.
 - Una sola istanza per servizio nella v1; scheduler dei turni con `Clock` iniettabile.
-- Autenticazione, interfaccia grafica e notifiche reali sono fuori dalla v1.
+- Autenticazione e autorizzazione sono fuori dalla v1, ma Keycloak è richiesto da Fabio come estensione pianificata. Collocazione proposta: v1.1, dopo il flusso Kafka end-to-end verificato. Interfaccia grafica e notifiche reali restano fuori scope.
 
 ## Stack previsto (non ancora usato)
 
 Java, Spring Boot, Spring Kafka, PostgreSQL (un'istanza con tre database), Flyway, Kafka in KRaft, Docker Compose, Testcontainers. Versioni da verificare sulla documentazione ufficiale.
+
+Estensione v1.1: Keycloak, OpenID Connect/OAuth 2.0 e Spring Security OAuth2 Resource Server; database Keycloak separato dai database di dominio. Nessuna integrazione già implementata.
 
 ## Lasciato al builder
 
@@ -39,7 +41,7 @@ Build tool, layout dei moduli, meccanismo di concorrenza per l'assegnazione, imp
 
 ## WIP / punto preciso di ripresa
 
-Dopo la chiusura di JobFlow: invocare `writing-plans` sul design doc per ottenere il piano di implementazione, poi scrivere il codice insieme (Fabio scrive, Claude affianca).
+Dopo la chiusura di JobFlow: invocare `writing-plans` sul design doc per ottenere il piano di implementazione, poi scrivere il codice insieme (Fabio scrive, Claude affianca). Dopo la v1 Kafka, pianificare e implementare il vertical slice di sicurezza Keycloak secondo il design aggiornato.
 
 ## Metodo di lavoro
 
